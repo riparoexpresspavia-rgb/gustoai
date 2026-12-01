@@ -169,6 +169,63 @@
 
       </form>
 
+      <!-- SEZIONE 7: Installa sul tuo sito -->
+      <section class="db-section db-install-section" id="dbInstallSection">
+        <h2 class="db-section-title">&#x1F517; Installa sul tuo sito</h2>
+        <p class="db-install-intro">Copia lo snippet qui sotto e incollalo nel tuo sito per attivare il chatbot. Funziona su qualsiasi piattaforma.</p>
+
+        <div class="db-snippet-box">
+          <pre class="db-snippet-pre"><code id="dbSnippetCode"><!-- Il codice verrà caricato automaticamente... --></code></pre>
+          <button class="btn db-copy-btn" id="dbCopyBtn" type="button" aria-label="Copia snippet">
+            <span class="db-copy-icon">&#x1F4CB;</span>
+            <span id="dbCopyLabel">Copia codice</span>
+          </button>
+        </div>
+
+        <div class="db-install-steps">
+
+          <!-- WordPress -->
+          <div class="db-install-card">
+            <div class="db-install-card-header">
+              <span class="db-install-platform-icon">&#x1F5A5;&#xFE0F;</span>
+              <strong>WordPress</strong>
+            </div>
+            <ol class="db-install-list">
+              <li>Vai su <strong>Aspetto → Editor di temi</strong> (oppure usa un plugin come <em>Insert Headers and Footers</em>).</li>
+              <li>Apri il file <code>footer.php</code> del tuo tema e individua il tag <code>&lt;/body&gt;</code>.</li>
+              <li>Incolla lo snippet <strong>appena prima</strong> di <code>&lt;/body&gt;</code> e salva.</li>
+            </ol>
+          </div>
+
+          <!-- Wix -->
+          <div class="db-install-card">
+            <div class="db-install-card-header">
+              <span class="db-install-platform-icon">&#x1F7E3;</span>
+              <strong>Wix</strong>
+            </div>
+            <ol class="db-install-list">
+              <li>Dal pannello Wix vai su <strong>Impostazioni → Strumenti di marketing avanzati → Codice personalizzato</strong>.</li>
+              <li>Clicca su <strong>+ Aggiungi codice</strong>, incolla lo snippet e scegli <em>Corpo — Fine</em>.</li>
+              <li>Clicca <strong>Applica</strong> e pubblica il sito.</li>
+            </ol>
+          </div>
+
+          <!-- HTML puro -->
+          <div class="db-install-card">
+            <div class="db-install-card-header">
+              <span class="db-install-platform-icon">&#x1F4C4;</span>
+              <strong>HTML puro</strong>
+            </div>
+            <ol class="db-install-list">
+              <li>Apri il file <code>.html</code> della tua pagina con un editor di testo.</li>
+              <li>Individua il tag <code>&lt;/body&gt;</code> in fondo al documento.</li>
+              <li>Incolla lo snippet <strong>appena prima</strong> di <code>&lt;/body&gt;</code> e salva il file.</li>
+            </ol>
+          </div>
+
+        </div>
+      </section>
+
       <!-- Feedback area -->
       <div id="dbFeedback" class="db-feedback" role="status" aria-live="polite"></div>
 

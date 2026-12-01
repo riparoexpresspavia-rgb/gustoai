@@ -149,6 +149,7 @@
       }
 
       populateForm(cfg);
+      populateSnippet(botId);
       hide(elLoading);
       show(elMain);
     } catch (err) {
@@ -192,6 +193,68 @@
 
   if (elSaveBtn)   elSaveBtn.addEventListener('click', saveConfig);
   if (elForm)      elForm.addEventListener('submit', saveConfig);
+
+  // -- Snippet di installazione --
+  var elSnippetCode = document.getElementById('dbSnippetCode');
+  var elCopyBtn     = document.getElementById('dbCopyBtn');
+  var elCopyLabel   = document.getElementById('dbCopyLabel');
+
+  function buildSnippet(id) {
+    return '<!-- GustoAI Chatbot Widget -->\n' +
+           '<script\n' +
+           '  src="https://gustoai.onrender.com//widget.js"\n' +
+           '  data-bot-id="' + id + '"\n' +
+           '  defer\n' +
+           '><\/script>';
+  }
+
+  function populateSnippet(id) {
+    if (!elSnippetCode) return;
+    elSnippetCode.textContent = buildSnippet(id);
+  }
+
+  function copySnippet() {
+    if (!botId) return;
+    var text = buildSnippet(botId);
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () {
+        setCopySuccess();
+      }).catch(function () {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      document.execCommand('copy');
+      setCopySuccess();
+    } catch (e) {
+      if (elCopyLabel) elCopyLabel.textContent = 'Errore copia';
+    }
+    document.body.removeChild(ta);
+  }
+
+  function setCopySuccess() {
+    if (elCopyLabel) elCopyLabel.textContent = '✅ Copiato!';
+    if (elCopyBtn)   elCopyBtn.classList.add('db-copy-btn--success');
+    setTimeout(function () {
+      if (elCopyLabel) elCopyLabel.textContent = 'Copia codice';
+      if (elCopyBtn)   elCopyBtn.classList.remove('db-copy-btn--success');
+    }, 2500);
+  }
+
+  if (elCopyBtn) elCopyBtn.addEventListener('click', copySnippet);
 
   // -- Anteprima live --
   var elPreviewBtn = document.getElementById('dbPreviewBtn');

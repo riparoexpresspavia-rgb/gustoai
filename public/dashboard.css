@@ -278,3 +278,128 @@
 .db-link { color: #666; text-decoration: none; transition: color .15s; }
 .db-link:hover { color: #e74c3c; }
 .db-sep { color: #ccc; }
+
+/* ── Sezione "Installa sul tuo sito" ─────────────────────────── */
+.db-install-section { padding-bottom: 24px; }
+
+.db-install-intro {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+/* Snippet box */
+.db-snippet-box {
+  position: relative;
+  background: #1a1a2e;
+  border-radius: 12px;
+  padding: 20px 20px 16px;
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+
+.db-snippet-pre {
+  margin: 0;
+  padding: 0 0 12px;
+  overflow-x: auto;
+  white-space: pre;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #a8d8ea;
+  tab-size: 2;
+}
+
+.db-snippet-pre code {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+}
+
+/* Pulsante copia */
+.db-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  border: 1.5px solid rgba(255,255,255,.25);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background .2s, border-color .2s, transform .1s;
+  font-family: var(--font, 'Inter', sans-serif);
+}
+.db-copy-btn:hover {
+  background: rgba(255,255,255,.22);
+  border-color: rgba(255,255,255,.45);
+}
+.db-copy-btn:active { transform: scale(.97); }
+.db-copy-btn--success {
+  background: rgba(39,174,96,.35) !important;
+  border-color: rgba(39,174,96,.7) !important;
+  color: #c8f7dc !important;
+}
+.db-copy-icon { font-size: 15px; line-height: 1; }
+
+/* Griglia card istruzioni */
+.db-install-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+@media (max-width: 720px) {
+  .db-install-steps { grid-template-columns: 1fr; }
+}
+
+.db-install-card {
+  background: #f9f9fb;
+  border: 1.5px solid #ebebeb;
+  border-radius: 12px;
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: box-shadow .2s, border-color .2s;
+}
+.db-install-card:hover {
+  border-color: #e74c3c;
+  box-shadow: 0 4px 16px rgba(231,76,60,.10);
+}
+
+.db-install-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #111;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ebebeb;
+}
+.db-install-platform-icon { font-size: 20px; line-height: 1; }
+
+.db-install-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.db-install-list li {
+  font-size: 13px;
+  color: #444;
+  line-height: 1.55;
+}
+.db-install-list code {
+  background: #edeef2;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  color: #c0392b;
+}
