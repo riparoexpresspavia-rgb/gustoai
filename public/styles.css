@@ -663,3 +663,101 @@ body {
   .hero-cta-group { flex-direction: column; }
   .pricing-card { padding: 24px; }
 }
+
+/* ── Demo personalizer ────────────────────────────────────────── */
+.demo-personalizer {
+  max-width: 640px;
+  margin: 0 auto 32px;
+}
+.demo-personalizer-inner {
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 14px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.demo-personalizer-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255,255,255,.85);
+}
+.demo-personalizer-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.demo-personalizer-row input {
+  flex: 1;
+  min-width: 200px;
+  border: 1.5px solid rgba(255,255,255,.25);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-family: var(--font);
+  color: var(--dark);
+  background: rgba(255,255,255,.95);
+  outline: none;
+  transition: border-color .2s;
+}
+.demo-personalizer-row input:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(231,76,60,.2);
+}
+.demo-personalizer-hint {
+  font-size: 12px;
+  color: rgba(255,255,255,.45);
+}
+
+/* ── WhatsApp floating button ─────────────────────────────────── */
+.wa-floating {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 999;
+  display: none; /* mostrato da JS solo se waNumber è configurato */
+  align-items: center;
+  gap: 10px;
+  background: #25D366;
+  color: #fff;
+  border-radius: 999px;
+  padding: 10px 10px;
+  box-shadow: 0 6px 24px rgba(37,211,102,.45);
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  font-family: var(--font);
+  overflow: hidden;
+  max-width: 56px;
+  transition: max-width .35s cubic-bezier(.4,0,.2,1), padding .35s, box-shadow .2s;
+  white-space: nowrap;
+}
+.wa-floating svg {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+.wa-floating-label {
+  opacity: 0;
+  max-width: 0;
+  overflow: hidden;
+  transition: opacity .25s .1s, max-width .3s;
+  font-size: 14px;
+}
+.wa-floating:hover,
+.wa-floating--peek {
+  max-width: 260px;
+  padding: 10px 20px 10px 12px;
+  box-shadow: 0 8px 32px rgba(37,211,102,.55);
+}
+.wa-floating:hover .wa-floating-label,
+.wa-floating--peek .wa-floating-label {
+  opacity: 1;
+  max-width: 200px;
+}
+@media (max-width: 600px) {
+  .wa-floating { bottom: 20px; right: 16px; }
+  .wa-floating--peek { max-width: 56px; padding: 10px; }
+  .wa-floating--peek .wa-floating-label { opacity: 0; max-width: 0; }
+}

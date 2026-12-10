@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
+  <!-- wa-number: popolato da app.js via /api/config/public -->
 </head>
 <body>
 
@@ -287,20 +288,33 @@
   <div class="container">
     <div class="section-header">
       <div class="section-badge">🎯 Demo Live</div>
-      <h2>Prova GustoAI ora, è gratis</h2>
-      <p>Parla con un chatbot di demo già configurato. Nessuna registrazione.</p>
+      <h2>Prova GustoAI con il tuo ristorante</h2>
+      <p>Inserisci il nome del tuo locale e parla subito con il tuo futuro assistente AI. Nessuna registrazione.</p>
     </div>
+
+    <!-- Campo personalizzazione demo -->
+    <div class="demo-personalizer" id="demoPersonalizer">
+      <div class="demo-personalizer-inner">
+        <span class="demo-personalizer-label">🏪 Come si chiama il tuo ristorante?</span>
+        <div class="demo-personalizer-row">
+          <input type="text" id="demoRestName" placeholder="Es. Trattoria da Mario" maxlength="60" />
+          <button class="btn btn-primary" id="demoPersonalizeBtn" onclick="personalizeDemo()">Personalizza demo →</button>
+        </div>
+        <span class="demo-personalizer-hint" id="demoPersonalizerHint">Lascia vuoto per usare il bot di esempio "La Bella Italia"</span>
+      </div>
+    </div>
+
     <div class="demo-container">
       <div class="demo-chat" id="demoChat">
         <div class="demo-chat-header">
           <div class="demo-avatar">🍽️</div>
           <div>
-            <div class="demo-name">GustoBot — Demo</div>
+            <div class="demo-name" id="demoBotName">GustoBot — Demo</div>
             <div class="demo-status">● Attivo ora</div>
           </div>
         </div>
         <div class="demo-messages" id="demoMessages">
-          <div class="demo-msg bot">
+          <div class="demo-msg bot" id="demoWelcomeMsg">
             Ciao! 👋 Sono GustoBot di <strong>La Bella Italia</strong>! Posso aiutarti con informazioni sul menù, prenotazioni e orari. Cosa ti posso dire?
           </div>
         </div>
@@ -536,6 +550,15 @@
     <div class="modal-guarantee">🔒 Pagamento sicuro con Stripe · Nessun addebito per 14 giorni · Disdici quando vuoi</div>
   </div>
 </div>
+
+<!-- ═══ WHATSAPP FLOATING CTA ════════════════════════════════════════════════ -->
+<a href="#" id="waFloatingBtn" class="wa-floating" aria-label="Scrivici su WhatsApp" title="Hai domande? Scrivici su WhatsApp">
+  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="16" cy="16" r="16" fill="#25D366"/>
+    <path d="M22.5 9.5C21 8 19 7 16.8 7 12.1 7 8.3 10.8 8.3 15.5c0 1.5.4 3 1.1 4.3L8 24l4.4-1.1c1.2.7 2.6 1 4 1h.1c4.7 0 8.5-3.8 8.5-8.5 0-2.3-.9-4.4-2.5-5.9zm-5.7 13.1h-.1c-1.3 0-2.5-.3-3.6-1l-.3-.2-2.6.7.7-2.5-.2-.3c-.7-1.1-1-2.4-1-3.8 0-3.9 3.2-7.1 7.1-7.1 1.9 0 3.7.7 5 2.1 1.3 1.3 2 3.1 2 5-.1 3.9-3.2 7.1-7 7.1zm3.9-5.3c-.2-.1-1.3-.6-1.5-.7-.2-.1-.4-.1-.5.1-.2.2-.6.7-.8.9-.1.2-.3.2-.5.1-.8-.4-1.5-.9-2.1-1.5-.5-.6-1-1.3-1.3-2-.1-.2 0-.4.1-.5.1-.1.2-.3.3-.4.1-.1.1-.2.2-.3 0-.1 0-.3-.1-.4-.1-.2-.5-1.3-.7-1.8-.2-.4-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.9 2.2 1 2.4c.1.1 1.6 2.6 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.1 1.5.1.5-.1 1.3-.5 1.5-1 .2-.5.2-.9.1-1-.1-.2-.2-.2-.4-.3z" fill="white"/>
+  </svg>
+  <span class="wa-floating-label">Hai domande? WhatsApp</span>
+</a>
 
 <script src="/app.js"></script>
 </body>

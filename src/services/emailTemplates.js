@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Template email GustoAI.
  * I testi sono riportati anche in MARKETING_SETUP.md: se li modifichi qui,
  * aggiorna anche la guida.
@@ -135,43 +135,29 @@ Il team GustoAI`,
 
 // EMAIL 3 — dopo 5 giorni
 function email3(v) {
+  const waNum  = (process.env.WHATSAPP_NUMBER || '').replace(/\D/g, '');
+  const waText = encodeURIComponent('Ciao! Ho visto GustoAI e vorrei saperne di piu per il mio ristorante.');
+  const waUrl  = waNum ? ('https://wa.me/' + waNum + '?text=' + waText) : null;
+  const waHtmlBlock = waUrl
+    ? ('<p style="margin:16px 0 0;">' + button(waUrl, '\u{1F4AC} Scrivici su WhatsApp') + '</p>')
+    : '';
+  const waTxtLine = waUrl ? ('\nOppure scrivici su WhatsApp: ' + waUrl + '\n') : '';
+
   return {
-    subject: `${v.nome === 'ciao' ? 'Ciao' : v.nome}, te lo installiamo noi (gratis)`,
+    subject: (v.nome === 'ciao' ? 'Ciao' : v.nome) + ', te lo installiamo noi (gratis)',
     preheader: 'Le 3 domande che ci fanno tutti i ristoratori, con le risposte.',
-    html: `
-<p>Ciao ${v.nomeHtml},</p>
-<p>è l'ultima email che ti mando su questo argomento, promesso. Prima però voglio rispondere alle 3 domande che ci fanno quasi tutti i ristoratori:</p>
-<p><strong>1. “Non sono pratico di tecnologia.”</strong><br>
-Non serve. Ci mandi menù e orari, configuriamo noi il tuo GustoBot e lo installiamo sul tuo sito. Tu non tocchi niente.</p>
-<p><strong>2. “E se il bot dice qualcosa di sbagliato?”</strong><br>
-GustoBot risponde solo usando le informazioni del tuo locale. Se non sa qualcosa, invita il cliente a chiamarti: non inventa piatti né prezzi.</p>
-<p><strong>3. “E se non mi trovo bene?”</strong><br>
-Hai 14 giorni gratis per provarlo. Se non fa per te, disdici con un clic prima della fine della prova e non paghi nulla.</p>
-${button(v.pricingUrl, 'Inizia la prova gratuita →')}
-<p>Oppure <strong>rispondi semplicemente “SÌ” a questa email</strong>: ti ricontattiamo noi e in 24 ore il tuo assistente è online su ${v.localeHtml}.</p>
-<p>Grazie per il tuo tempo,<br>Il team GustoAI</p>`,
-    text: `Ciao ${v.nome},
-
-è l'ultima email che ti mando su questo argomento, promesso. Prima però voglio rispondere alle 3 domande che ci fanno quasi tutti i ristoratori:
-
-1. "Non sono pratico di tecnologia."
-Non serve. Ci mandi menù e orari, configuriamo noi il tuo GustoBot e lo installiamo sul tuo sito. Tu non tocchi niente.
-
-2. "E se il bot dice qualcosa di sbagliato?"
-GustoBot risponde solo usando le informazioni del tuo locale. Se non sa qualcosa, invita il cliente a chiamarti: non inventa piatti né prezzi.
-
-3. "E se non mi trovo bene?"
-Hai 14 giorni gratis per provarlo. Se non fa per te, disdici con un clic prima della fine della prova e non paghi nulla.
-
-Inizia la prova gratuita: ${v.pricingUrl}
-
-Oppure rispondi semplicemente "SÌ" a questa email: ti ricontattiamo noi e in 24 ore il tuo assistente è online su ${v.locale}.
-
-Grazie per il tuo tempo,
-Il team GustoAI`,
+    html: '<p>Ciao ' + v.nomeHtml + ',</p>' +
+      '<p>e l\'ultima email che ti mando su questo argomento, promesso. Prima pero voglio rispondere alle 3 domande che ci fanno quasi tutti i ristoratori:</p>' +
+      '<p><strong>1. "Non sono pratico di tecnologia."</strong><br>Non serve. Ci mandi menu e orari, configuriamo noi il tuo GustoBot e lo installiamo sul tuo sito. Tu non tocchi niente.</p>' +
+      '<p><strong>2. "E se il bot dice qualcosa di sbagliato?"</strong><br>GustoBot risponde solo usando le informazioni del tuo locale. Se non sa qualcosa, invita il cliente a chiamarti: non inventa piatti ne prezzi.</p>' +
+      '<p><strong>3. "E se non mi trovo bene?"</strong><br>Hai 14 giorni gratis per provarlo. Se non fa per te, disdici con un clic prima della fine della prova e non paghi nulla.</p>' +
+      button(v.pricingUrl, 'Inizia la prova gratuita ->') +
+      waHtmlBlock +
+      '<p style="margin-top:20px;">Oppure <strong>rispondi semplicemente "SI" a questa email</strong>: ti ricontattiamo noi e in 24 ore il tuo assistente e online su ' + v.localeHtml + '.</p>' +
+      '<p>Grazie per il tuo tempo,<br>Il team GustoAI</p>',
+    text: 'Ciao ' + v.nome + ',\n\nE l\'ultima email che ti mando su questo argomento, promesso. Prima pero voglio rispondere alle 3 domande che ci fanno quasi tutti i ristoratori:\n\n1. "Non sono pratico di tecnologia."\nNon serve. Ci mandi menu e orari, configuriamo noi il tuo GustoBot e lo installiamo sul tuo sito. Tu non tocchi niente.\n\n2. "E se il bot dice qualcosa di sbagliato?"\nGustoBot risponde solo usando le informazioni del tuo locale. Se non sa qualcosa, invita il cliente a chiamarti: non inventa piatti ne prezzi.\n\n3. "E se non mi trovo bene?"\nHai 14 giorni gratis per provarlo. Se non fa per te, disdici con un clic prima della fine della prova e non paghi nulla.\n\nInizia la prova gratuita: ' + v.pricingUrl + waTxtLine + '\nOppure rispondi semplicemente "SI" a questa email: ti ricontattiamo noi e in 24 ore il tuo assistente e online su ' + v.locale + '.\n\nGrazie per il tuo tempo,\nIl team GustoAI',
   };
 }
-
 const SALES_BUILDERS = [email1, email2, email3];
 
 /**

@@ -200,12 +200,9 @@
   var elCopyLabel   = document.getElementById('dbCopyLabel');
 
   function buildSnippet(id) {
+    var base = 'https://gustoai.onrender.com';
     return '<!-- GustoAI Chatbot Widget -->\n' +
-           '<script\n' +
-           '  src="https://gustoai.onrender.com//widget.js"\n' +
-           '  data-bot-id="' + id + '"\n' +
-           '  defer\n' +
-           '><\/script>';
+           '<script src="' + base + '/api/widget/' + id + '/embed" defer><\/script>';
   }
 
   function populateSnippet(id) {

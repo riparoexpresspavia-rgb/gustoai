@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex,nofollow" />
+  <title>Admin — GustoAI Demo Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/admin.css" />
+</head>
+<body>
+  <header class="adm-header">
+    <span class="adm-logo">🍽️ GustoAI</span>
+    <span class="adm-badge">🔐 Admin Panel</span>
+  </header>
+
+  <main class="adm-main">
+
+    <!-- Token Auth -->
+    <div class="adm-auth-row">
+      <div class="adm-field">
+        <label for="adminToken">🔑 ADMIN_TOKEN</label>
+        <input type="password" id="adminToken" placeholder="Inserisci il tuo ADMIN_TOKEN..." autocomplete="off" />
+      </div>
+    </div>
+
+    <!-- Generatore Demo -->
+    <div class="adm-card">
+      <h1 class="adm-title">⚡ Generatore Demo Rapido</h1>
+      <p class="adm-subtitle">Crea in 30 secondi una demo personalizzata con i dati del ristorante target e ottieni subito il link da inviare su WhatsApp.</p>
+
+      <form id="demoForm" novalidate>
+        <div class="adm-grid2">
+          <div class="adm-field">
+            <label for="f_name">Nome ristorante <span class="adm-req">*</span></label>
+            <input type="text" id="f_name" placeholder="Es. Trattoria da Mario" maxlength="80" required />
+          </div>
+          <div class="adm-field">
+            <label for="f_city">Città</label>
+            <input type="text" id="f_city" placeholder="Es. Milano" maxlength="60" />
+          </div>
+          <div class="adm-field">
+            <label for="f_phone">Telefono</label>
+            <input type="tel" id="f_phone" placeholder="Es. +39 02 1234567" maxlength="30" />
+          </div>
+          <div class="adm-field">
+            <label for="f_cuisine">Tipo di cucina</label>
+            <input type="text" id="f_cuisine" placeholder="Es. italiana, pizza, sushi" maxlength="60" />
+          </div>
+          <div class="adm-field">
+            <label for="f_hours">Orari di apertura</label>
+            <input type="text" id="f_hours" placeholder="Es. Lun-Dom: 12:00–15:00 | 19:00–23:00" maxlength="150" />
+          </div>
+          <div class="adm-field">
+            <label for="f_color">Colore principale</label>
+            <input type="color" id="f_color" value="#e74c3c" class="adm-color-input" />
+          </div>
+        </div>
+        <div class="adm-field adm-field--full">
+          <label for="f_menu">Menù (testo libero)</label>
+          <textarea id="f_menu" rows="4" placeholder="Es. Spaghetti alla Carbonara €14, Risotto ai Funghi €16..."></textarea>
+          <small>Incolla dal sito del ristorante, anche parziale. L'AI lo usa per rispondere.</small>
+        </div>
+        <button type="submit" class="adm-btn adm-btn-primary adm-btn-block" id="demoSubmitBtn">
+          🚀 Genera link demo personalizzata
+        </button>
+      </form>
+
+      <div class="adm-feedback" id="demoFeedback"></div>
+
+      <div id="demoResult" class="adm-result-wrap" style="display:none">
+        <div class="adm-result-box">
+          <div class="adm-result-label">🔗 Link Preview (invialo al ristorante)</div>
+          <div class="adm-result-url" id="resPreviewUrl"></div>
+          <div class="adm-result-actions">
+            <button class="adm-btn adm-btn-outline adm-btn-sm" onclick="copyText('resPreviewUrl',this)">📋 Copia link</button>
+            <a id="resPreviewOpen" href="#" target="_blank" class="adm-btn adm-btn-outline adm-btn-sm">👁️ Apri preview</a>
+          </div>
+        </div>
+        <div class="adm-result-box">
+          <div class="adm-result-label">💬 Link WhatsApp precompilato</div>
+          <div class="adm-result-url adm-result-url--sm" id="resWaUrl"></div>
+          <div class="adm-result-actions">
+            <a id="resWaOpen" href="#" target="_blank" class="adm-btn adm-btn-green adm-btn-sm">📲 Apri WhatsApp</a>
+            <button class="adm-btn adm-btn-outline adm-btn-sm" onclick="copyText('resWaUrl',this)">📋 Copia URL</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lista demo create -->
+    <div class="adm-card">
+      <div class="adm-list-header">
+        <div>
+          <h2 class="adm-title" style="font-size:18px">📋 Demo create</h2>
+          <p class="adm-subtitle" style="margin-bottom:0">Tutte le demo personalizzate attive.</p>
+        </div>
+        <button class="adm-btn adm-btn-outline adm-btn-sm" onclick="loadDemos()">🔄 Aggiorna</button>
+      </div>
+      <div id="demosList" class="adm-demos-list">
+        <div class="adm-empty">Inserisci il token e clicca Aggiorna.</div>
+      </div>
+    </div>
+
+  </main>
+  <script src="/admin.js"></script>
+</body>
+</html>

@@ -11,6 +11,7 @@ const widgetRouter = require('./routes/widget');
 const stripeRouter = require('./routes/stripe');
 const dashboardRouter = require('./routes/dashboard');
 const leadsRouter = require('./routes/leads');
+const adminRouter = require('./routes/admin');
 const { isEmailConfigured } = require('./services/email');
 
 const app = express();
@@ -26,7 +27,7 @@ app.use(helmet({
 }));
 app.use(cors({
   origin: '*', // permette embedding widget su qualsiasi sito
-  methods: ['GET', 'POST'],
+  methods: ['GET', 'POST', 'DELETE'],
 }));
 
 // ── Rate Limiting ────────────────────────────────────────────────────────────
@@ -51,6 +52,12 @@ app.use('/api/widget',    widgetRouter);
 app.use('/api/stripe',    stripeRouter);
 app.use('/api/dashboard', dashboardRouter);
 app.use('/api/leads',     leadsRouter);
+app.use('/api/admin',     adminRouter);
+
+// ── Pannello admin (generatore demo) ──────────────────────────────────────────
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, '../public/admin.html'));
+});
 
 // ── Pagina post-pagamento (attivazione widget) ────────────────────────────────
 app.get('/welcome', (req, res) => {
@@ -65,6 +72,13 @@ app.get('/dashboard', (req, res) => {
 // ── Anteprima live del chatbot ────────────────────────────────────────────────
 app.get('/preview', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/preview.html'));
+});
+
+// ── Config pubblica (numero WA, etc.) ────────────────────────────────────────
+app.get('/api/config/public', (req, res) => {
+  const waRaw = process.env.WHATSAPP_NUMBER || '';
+  const waNum = waRaw.replace(/\D/g, '');
+  res.json({ waNumber: waNum || null });
 });
 
 // ── Health Check (per Render) ─────────────────────────────────────────────────

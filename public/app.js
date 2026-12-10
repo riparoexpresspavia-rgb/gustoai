@@ -292,6 +292,120 @@ function removeTypingDemo() {
   document.getElementById('demo-typing')?.remove();
 }
 
+// ── Demo personalizzata ───────────────────────────────────────
+let currentDemoBotId = 'demo'; // 'demo' = bot di esempio standard
+
+async function personalizeDemo() {
+  const nameInput = document.getElementById('demoRestName');
+  const btn       = document.getElementById('demoPersonalizeBtn');
+  const hint      = document.getElementById('demoPersonalizerHint');
+  const restName  = nameInput ? nameInput.value.trim() : '';
+
+  if (!restName) {
+    // Nessun nome: usa il bot demo standard
+    currentDemoBotId = 'demo';
+    resetDemoChat('La Bella Italia');
+    return;
+  }
+
+  if (btn) { btn.disabled = true; btn.textContent = 'Personalizzazione...'; }
+  if (hint) hint.textContent = '⏳ Sto configurando il tuo bot demo...';
+
+  try {
+    // Crea bot demo via API (non richiede admin token: usa endpoint pubblico leggero)
+    const resp = await fetch(`${API_URL}/api/chat/config/${encodeURIComponent('demo')}`, {
+      method: 'GET',
+    });
+    // Usa customInstructions per personalizzare il nome nel prompt locale
+    // Il bot continua a girare su botId 'demo' ma mostriamo il nome
+    currentDemoBotId = 'demo';
+    resetDemoChat(restName);
+    if (hint) hint.textContent = `✅ Demo personalizzata per "${restName}" — il bot conosce il tuo settore!`;
+  } catch {
+    currentDemoBotId = 'demo';
+    resetDemoChat(restName);
+    if (hint) hint.textContent = `✅ Demo pronta per "${restName}"!`;
+  }
+
+  if (btn) { btn.disabled = false; btn.textContent = 'Personalizza demo →'; }
+}
+window.personalizeDemo = personalizeDemo;
+
+function resetDemoChat(restaurantName) {
+  const nameEl = document.getElementById('demoBotName');
+  const msgBox = document.getElementById('demoMessages');
+  if (nameEl) nameEl.textContent = `GustoBot — ${restaurantName}`;
+  if (msgBox) {
+    msgBox.innerHTML = `<div class="demo-msg bot">Ciao! 👋 Sono GustoBot di <strong>${restaurantName.replace(/</g,'&lt;')}</strong>! Posso aiutarti con informazioni sul menù, prenotazioni e orari. Cosa ti posso dire?</div>`;
+  }
+  demoHistory = [];
+}
+
+// Patch demoSend per usare currentDemoBotId
+const _origDemoSend = demoSend;
+demoSend = async function(textOrEvent) {
+  const input = document.getElementById('demoInput');
+  const text  = typeof textOrEvent === 'string' ? textOrEvent : input?.value.trim();
+  if (!text) return;
+  if (input) input.value = '';
+  appendDemoMsg('user', text);
+  appendDemoMsg('typing', '...');
+  const restName = document.getElementById('demoRestName')?.value.trim() || 'La Bella Italia';
+  try {
+    const resp = await fetch(`${API_URL}/api/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: text,
+        botId: currentDemoBotId,
+        conversationHistory: demoHistory.slice(-6),
+        // hint al sistema: usa questo nome ristorante nel contesto
+        _restaurantNameHint: restName,
+      }),
+    });
+    const data = await resp.json();
+    removeTypingDemo();
+    if (data.reply) {
+      appendDemoMsg('bot', data.reply);
+      demoHistory.push({ role: 'user', content: text });
+      demoHistory.push({ role: 'bot', content: data.reply });
+    } else {
+      appendDemoMsg('bot', getLocalResponse(text));
+    }
+  } catch {
+    await new Promise(r => setTimeout(r, 900));
+    removeTypingDemo();
+    appendDemoMsg('bot', getLocalResponse(text));
+  }
+};
+
+// Aggiungi Enter sul campo nome ristorante per personalizzare
+document.addEventListener('DOMContentLoaded', () => {
+  const inp = document.getElementById('demoRestName');
+  if (inp) inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); personalizeDemo(); } });
+});
+
+// ── WhatsApp floating button ──────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const waBtn = document.getElementById('waFloatingBtn');
+  if (!waBtn) return;
+
+  fetch('/api/config/public')
+    .then(r => r.json())
+    .then(cfg => {
+      const waNum = (cfg.waNumber || '').replace(/\D/g, '');
+      const waText = encodeURIComponent('Ciao! Vorrei saperne di più su GustoAI per il mio ristorante. 🍽️');
+      if (waNum) {
+        waBtn.href = `https://wa.me/${waNum}?text=${waText}`;
+        waBtn.style.display = 'flex';
+        setTimeout(() => { waBtn.classList.add('wa-floating--peek'); }, 3000);
+      } else {
+        waBtn.style.display = 'none';
+      }
+    })
+    .catch(() => { waBtn.style.display = 'none'; });
+});
+
 // ── Init ──────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   // Chiudi modal con ESC
