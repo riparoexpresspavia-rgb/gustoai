@@ -119,8 +119,14 @@ if (USE_REDIS) {
 
 function persistToRedis(collection, key, value) {
   if (!USE_REDIS) return;
-  redisCmd('HSET', redisKey(collection), key, JSON.stringify(value))
-    .catch(e => console.warn(`Store: Redis HSET ${collection}/${key} fallito:`, e.message));
+  if (value === null || value === undefined) {
+    // Cancella il campo dall'hash Redis
+    redisCmd('HDEL', redisKey(collection), key)
+      .catch(e => console.warn(`Store: Redis HDEL ${collection}/${key} fallito:`, e.message));
+  } else {
+    redisCmd('HSET', redisKey(collection), key, JSON.stringify(value))
+      .catch(e => console.warn(`Store: Redis HSET ${collection}/${key} fallito:`, e.message));
+  }
 }
 
 // ── API pubblica (compatibile con il codice precedente) ───────────────────────
@@ -151,7 +157,7 @@ function find(collection, predicate) {
 }
 
 function all(collection) {
-  return Object.values(load()[collection]);
+  return Object.values(load()[collection]).filter(v => v !== null && v !== undefined);
 }
 
 module.exports = { get, set, update, find, all, DATA_DIR, hydrateFromRedis };
