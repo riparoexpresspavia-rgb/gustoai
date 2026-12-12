@@ -124,4 +124,102 @@
     } catch { btn.disabled=false; }
   };
 
+  // ── Lead Prospector ───────────────────────────────────────────────────────
+
+  /**
+   * Costruisce il link WhatsApp verso il numero del ristorante (prefisso +39)
+   * con un messaggio mirato al risparmio commissioni TheFork.
+   */
+  function buildLeadWaUrl(lead) {
+    const rawPhone = (lead.phone || '').replace(/\D/g, '');
+    const waNum    = rawPhone
+      ? (rawPhone.startsWith('39') ? rawPhone : '39' + rawPhone)
+      : '';
+    const previewUrl = lead.previewUrl || '';
+    let msg;
+    if (lead.usesTheFork) {
+      msg = `Ciao! Ho visto che ${esc(lead.name)} usa TheFork. Con GustoAI puoi ottenere le stesse prenotazioni sul tuo sito, azzerando le commissioni TheFork.\n\nHo già preparato una demo gratuita personalizzata per voi:\n${previewUrl}\n\nPossiamo attivarlo in 5 minuti — senza impegno! 🚀`;
+    } else {
+      msg = `Ciao! Ho preparato una demo personalizzata di GustoAI per "${esc(lead.name)}".\n\nProva il tuo assistente AI gratuito qui:\n${previewUrl}\n\nSe ti piace possiamo attivarlo sul tuo sito in 5 minuti! 🚀`;
+    }
+    const waText = encodeURIComponent(msg);
+    return waNum ? `https://wa.me/${waNum}?text=${waText}` : `https://wa.me/?text=${waText}`;
+  }
+
+  async function loadProspectorLeads() {
+    const token = getToken(); if (!token) return;
+    const container = $('leadsList');
+    container.innerHTML = '<div class="adm-empty">Caricamento...</div>';
+    try {
+      const resp = await fetch('/api/admin/leads', { headers: { 'x-admin-token': token } });
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) {
+        container.innerHTML = `<div class="adm-empty">Errore: ${esc(data.error || resp.status)}</div>`;
+        return;
+      }
+      if (!data.leads || data.leads.length === 0) {
+        container.innerHTML = '<div class="adm-empty">Nessun lead trovato. Esegui <code>node scripts/agent-prospector.js "Pavia"</code> sul PC.</div>';
+        return;
+      }
+      const rows = data.leads.map(l => {
+        const theforkBadge = l.usesTheFork
+          ? '<span class="adm-badge-fork">🎯 TheFork</span>'
+          : '';
+        const emailInfo = l.email
+          ? `<a href="mailto:${esc(l.email)}" class="adm-lead-link">${esc(l.email)}</a>`
+          : '<span class="adm-lead-nd">—</span>';
+        const phoneInfo = l.phone || '—';
+        const waUrl     = buildLeadWaUrl(l);
+        const date      = l.createdAt ? new Date(l.createdAt).toLocaleDateString('it-IT') : '';
+        return `
+          <tr class="adm-lead-row${l.usesTheFork ? ' adm-lead-row--fork' : ''}">
+            <td class="adm-lead-name">
+              ${theforkBadge}
+              <strong>${esc(l.name)}</strong>
+              <div class="adm-lead-city">${esc(l.city || '')}</div>
+            </td>
+            <td class="adm-lead-contact">
+              <div>${esc(phoneInfo)}</div>
+              <div>${emailInfo}</div>
+            </td>
+            <td class="adm-lead-date">${date}</td>
+            <td class="adm-lead-actions">
+              <a href="${esc(l.previewUrl)}" target="_blank" class="adm-btn adm-btn-outline adm-btn-sm">👁️ Preview</a>
+              <a href="${esc(waUrl)}" target="_blank" class="adm-btn adm-btn-green adm-btn-sm">📲 WhatsApp</a>
+            </td>
+          </tr>`;
+      }).join('');
+      const theforkCount = data.leads.filter(l => l.usesTheFork).length;
+      const summary = theforkCount > 0
+        ? `<div class="adm-leads-summary">🎯 <strong>${theforkCount}</strong> target TheFork su <strong>${data.leads.length}</strong> lead totali</div>`
+        : `<div class="adm-leads-summary"><strong>${data.leads.length}</strong> lead trovati</div>`;
+      container.innerHTML = summary + `
+        <div class="adm-table-wrap">
+          <table class="adm-leads-table">
+            <thead><tr>
+              <th>Ristorante</th>
+              <th>Contatti</th>
+              <th>Data</th>
+              <th>Azioni</th>
+            </tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`;
+    } catch (err) {
+      container.innerHTML = `<div class="adm-empty">Errore di connessione: ${esc(err.message)}</div>`;
+    }
+  }
+  window.loadProspectorLeads = loadProspectorLeads;
+
+  window.clearProspectorLeads = async function() {
+    if (!confirm('Svuotare tutta la lista dei lead del prospector?')) return;
+    const token = getToken(); if (!token) return;
+    try {
+      const r = await fetch('/api/admin/leads', { method: 'DELETE', headers: { 'x-admin-token': token } });
+      if (r.ok) {
+        $('leadsList').innerHTML = '<div class="adm-empty">Lista svuotata.</div>';
+      }
+    } catch {}
+  };
+
 })();

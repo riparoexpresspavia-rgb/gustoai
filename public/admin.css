@@ -66,3 +66,27 @@ body{font-family:var(--font);background:#f4f5f7;min-height:100vh;color:var(--dar
 .adm-empty{text-align:center;color:#888;padding:32px;font-size:14px}
 
 @media(max-width:640px){.adm-grid2{grid-template-columns:1fr}}
+
+/* ── Prospector Leads Table ──────────────────────────────────────── */
+.adm-leads-wrap{overflow:hidden}
+.adm-leads-summary{font-size:13px;color:#555;margin-bottom:14px;padding:10px 14px;background:#f9f9f9;border-radius:8px;border:1px solid #eee}
+.adm-table-wrap{overflow-x:auto;border-radius:12px;border:1.5px solid #ebebeb}
+.adm-leads-table{width:100%;border-collapse:collapse;font-size:13px}
+.adm-leads-table thead tr{background:#f4f5f7}
+.adm-leads-table th{padding:11px 14px;text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#666;white-space:nowrap}
+.adm-leads-table td{padding:12px 14px;border-top:1px solid #f0f0f0;vertical-align:middle}
+.adm-lead-row:hover td{background:#fafafa}
+.adm-lead-row--fork td{background:#fffbf0}
+.adm-lead-row--fork:hover td{background:#fff5e0}
+.adm-badge-fork{display:inline-block;background:#f39c12;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.adm-lead-name strong{font-size:14px;font-weight:700;color:#111;display:block}
+.adm-lead-city{font-size:11px;color:#888;margin-top:2px}
+.adm-lead-contact div{line-height:1.8;font-size:13px}
+.adm-lead-link{color:var(--red);text-decoration:none;font-size:12px}
+.adm-lead-link:hover{text-decoration:underline}
+.adm-lead-nd{color:#ccc}
+.adm-lead-date{font-size:12px;color:#888;white-space:nowrap}
+.adm-lead-actions{white-space:nowrap;display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:640px){
+  .adm-leads-table th:nth-child(3),.adm-leads-table td:nth-child(3){display:none}
+}

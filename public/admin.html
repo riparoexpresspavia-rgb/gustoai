@@ -89,6 +89,23 @@
       </div>
     </div>
 
+    <!-- Lead trovati dall'Agente Prospector -->
+    <div class="adm-card">
+      <div class="adm-list-header">
+        <div>
+          <h2 class="adm-title" style="font-size:18px">🤖 Lead trovati dall'Agente</h2>
+          <p class="adm-subtitle" style="margin-bottom:0">Ristoranti scoperti da <code>agent-prospector.js</code>. 🎯 = usa TheFork (target prioritario).</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="adm-btn adm-btn-outline adm-btn-sm" onclick="loadProspectorLeads()">🔄 Aggiorna</button>
+          <button class="adm-btn adm-btn-outline adm-btn-sm adm-btn-danger" onclick="clearProspectorLeads()">🗑️ Svuota lista</button>
+        </div>
+      </div>
+      <div id="leadsList" class="adm-leads-wrap">
+        <div class="adm-empty">Inserisci il token e clicca Aggiorna.</div>
+      </div>
+    </div>
+
     <!-- Lista demo create -->
     <div class="adm-card">
       <div class="adm-list-header">

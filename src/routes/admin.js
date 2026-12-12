@@ -9,6 +9,23 @@ const crypto  = require('crypto');
 const store   = require('../services/store');
 const { getBaseUrl } = require('../utils/baseUrl');
 
+// ── Helpers Upstash Redis diretti (per liste) ─────────────────────────────────
+
+async function redisCmd(...args) {
+  const url   = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return null;
+  try {
+    const resp = await fetch(url, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(args),
+    });
+    if (!resp.ok) return null;
+    return (await resp.json()).result;
+  } catch { return null; }
+}
+
 // ── Auth middleware ────────────────────────────────────────────────────────────
 
 function requireAdmin(req, res, next) {
@@ -78,7 +95,12 @@ router.post('/demo', requireAdmin, (req, res) => {
     const baseUrl    = getBaseUrl(req);
     const previewUrl = `${baseUrl}/preview?botId=${encodeURIComponent(botId)}`;
 
-    const waNum  = (process.env.WHATSAPP_NUMBER || '').replace(/\D/g, '');
+    // Usa il telefono del RISTORANTE (con prefisso 39) come destinatario WhatsApp.
+    // Fallback: link generico senza numero (l'utente sceglie a chi inviare).
+    const rawPhone = (config.phone || '').replace(/\D/g, '');
+    const waNum    = rawPhone
+      ? (rawPhone.startsWith('39') ? rawPhone : `39${rawPhone}`)
+      : '';
     const waText = encodeURIComponent(
       `Ciao! Ho preparato una demo personalizzata di GustoAI per "${config.restaurantName}".\n\nProva il tuo assistente AI gratuito qui:\n${previewUrl}\n\nSe ti piace possiamo attivarlo sul tuo sito in 5 minuti! 🚀`
     );
@@ -118,6 +140,39 @@ router.delete('/demo/:botId', requireAdmin, (req, res) => {
   store.set('botConfigs', botId, null);
   store.set('accounts',   botId, null);
   res.json({ success: true });
+});
+
+// ── GET /api/admin/leads ──────────────────────────────────────────────────────
+// Legge la lista "prospector:leads" da Upstash Redis (LRANGE 0 -1).
+// Ritorna i lead in ordine decrescente (più recenti prima).
+
+router.get('/leads', requireAdmin, async (req, res) => {
+  try {
+    const raw = await redisCmd('LRANGE', 'prospector:leads', 0, -1);
+    if (!raw || !Array.isArray(raw)) {
+      return res.json({ success: true, leads: [] });
+    }
+    const leads = raw
+      .map(item => { try { return JSON.parse(item); } catch { return null; } })
+      .filter(Boolean)
+      .reverse(); // più recenti prima
+    res.json({ success: true, leads });
+  } catch (err) {
+    console.error('Admin leads error:', err.message);
+    res.status(500).json({ error: 'Errore nel recupero lead.' });
+  }
+});
+
+// ── DELETE /api/admin/leads ───────────────────────────────────────────────────
+// Svuota l'intera lista prospector:leads (utile per reset).
+
+router.delete('/leads', requireAdmin, async (req, res) => {
+  try {
+    await redisCmd('DEL', 'prospector:leads');
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Errore nella cancellazione.' });
+  }
 });
 
 module.exports = router;
