@@ -216,7 +216,7 @@ router.post('/config/:botId', async (req, res) => {
   for (const key of EDITABLE_FIELDS) {
     if (req.body?.[key] !== undefined) patch[key] = req.body[key];
   }
-  const config = { ...DEFAULT_CONFIG, ...((await botConfigs.get(botId))) || {}), ...patch };
+  const config = { ...DEFAULT_CONFIG, ...((await botConfigs.get(botId)) || {}), ...patch };
   await botConfigs.set(botId, config);
   res.json({ success: true, botId, config });
 });
