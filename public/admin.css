@@ -90,3 +90,15 @@ body{font-family:var(--font);background:#f4f5f7;min-height:100vh;color:var(--dar
 @media(max-width:640px){
   .adm-leads-table th:nth-child(3),.adm-leads-table td:nth-child(3){display:none}
 }
+
+/* ── Pulsante Email (blu) ─────────────────────────────────────── */
+.adm-btn-blue{background:#2980b9;color:#fff}
+.adm-btn-blue:hover{background:#1a6a9a}
+
+/* ── Badge WA / Mobile inline nel numero ─────────────────────── */
+.adm-badge-wa{display:inline-block;background:#25d366;color:#fff;font-size:9px;font-weight:700;
+  padding:1px 5px;border-radius:999px;text-transform:uppercase;letter-spacing:.3px;vertical-align:middle}
+.adm-badge-mobile{display:inline-block;font-size:12px;vertical-align:middle}
+
+/* ── Pulsante disabilitato (solo fisso, niente contatto) ──────── */
+.adm-btn[disabled]{opacity:.45;cursor:not-allowed;pointer-events:none}

@@ -127,23 +127,64 @@
   // ── Lead Prospector ───────────────────────────────────────────────────────
 
   /**
-   * Costruisce il link WhatsApp verso il numero del ristorante (prefisso +39)
-   * con un messaggio mirato al risparmio commissioni TheFork.
+   * Determina se un numero di telefono è un cellulare italiano.
+   * Regola: dopo aver rimosso prefisso internazionale (+39/0039),
+   * il numero inizia con 3 (es. 320..., 347..., 391...).
+   */
+  function isMobilePhone(phone) {
+    if (!phone) return false;
+    const digits = phone.replace(/[\s\-().+]/g, '');
+    // Rimuovi prefisso 0039 o 39 se seguito da 3
+    const stripped = digits.replace(/^(?:0039|39)(?=3)/, '');
+    return /^3\d{8,9}$/.test(stripped);
+  }
+
+  /**
+   * Dato un lead, restituisce il numero WA da usare:
+   * - prima cerca lead.whatsappNumber (trovato scraping)
+   * - poi usa lead.phone se è mobile
+   * - altrimenti null
+   */
+  function resolveWaNumber(lead) {
+    if (lead.whatsappNumber) {
+      const n = lead.whatsappNumber.replace(/\D/g, '');
+      return n || null;
+    }
+    if (isMobilePhone(lead.phone)) {
+      const raw = (lead.phone || '').replace(/\D/g, '');
+      return raw.startsWith('39') ? raw : '39' + raw;
+    }
+    return null;
+  }
+
+  /**
+   * Costruisce il link WhatsApp verso il numero del ristorante.
    */
   function buildLeadWaUrl(lead) {
-    const rawPhone = (lead.phone || '').replace(/\D/g, '');
-    const waNum    = rawPhone
-      ? (rawPhone.startsWith('39') ? rawPhone : '39' + rawPhone)
-      : '';
+    const waNum    = resolveWaNumber(lead);
     const previewUrl = lead.previewUrl || '';
     let msg;
     if (lead.usesTheFork) {
-      msg = `Ciao! Ho visto che ${esc(lead.name)} usa TheFork. Con GustoAI puoi ottenere le stesse prenotazioni sul tuo sito, azzerando le commissioni TheFork.\n\nHo già preparato una demo gratuita personalizzata per voi:\n${previewUrl}\n\nPossiamo attivarlo in 5 minuti — senza impegno! 🚀`;
+      msg = `Ciao! Ho visto che ${lead.name} usa TheFork. Con GustoAI puoi ottenere le stesse prenotazioni sul tuo sito, azzerando le commissioni TheFork.\n\nHo già preparato una demo gratuita personalizzata per voi:\n${previewUrl}\n\nPossiamo attivarlo in 5 minuti — senza impegno! 🚀`;
     } else {
-      msg = `Ciao! Ho preparato una demo personalizzata di GustoAI per "${esc(lead.name)}".\n\nProva il tuo assistente AI gratuito qui:\n${previewUrl}\n\nSe ti piace possiamo attivarlo sul tuo sito in 5 minuti! 🚀`;
+      msg = `Ciao! Ho preparato una demo personalizzata di GustoAI per "${lead.name}".\n\nProva il tuo assistente AI gratuito qui:\n${previewUrl}\n\nSe ti piace possiamo attivarlo sul tuo sito in 5 minuti! 🚀`;
     }
     const waText = encodeURIComponent(msg);
     return waNum ? `https://wa.me/${waNum}?text=${waText}` : `https://wa.me/?text=${waText}`;
+  }
+
+  /**
+   * Costruisce il link mailto: con oggetto e testo precompilati.
+   */
+  function buildEmailUrl(lead) {
+    const previewUrl = lead.previewUrl || '';
+    const subject = lead.usesTheFork
+      ? `GustoAI: elimina le commissioni TheFork — demo gratuita per ${lead.name}`
+      : `GustoAI: il tuo assistente AI gratuito — demo per ${lead.name}`;
+    const body = lead.usesTheFork
+      ? `Buongiorno,\n\nho notato che ${lead.name} utilizza TheFork per gestire le prenotazioni.\n\nCon GustoAI puoi ottenere le stesse prenotazioni direttamente dal tuo sito, azzerando le commissioni.\n\nHo preparato una demo gratuita personalizzata per voi:\n${previewUrl}\n\nPossiamo attivarlo in 5 minuti, senza impegno.\n\nA presto!`
+      : `Buongiorno,\n\nho preparato una demo gratuita di GustoAI, il chatbot AI per ristoranti, personalizzata per ${lead.name}.\n\nPuoi provarla qui:\n${previewUrl}\n\nSe ti piace, possiamo attivarlo sul vostro sito in 5 minuti.\n\nA presto!`;
+    return `mailto:${encodeURIComponent(lead.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
   async function loadProspectorLeads() {
@@ -169,8 +210,26 @@
           ? `<a href="mailto:${esc(l.email)}" class="adm-lead-link">${esc(l.email)}</a>`
           : '<span class="adm-lead-nd">—</span>';
         const phoneInfo = l.phone || '—';
-        const waUrl     = buildLeadWaUrl(l);
+        const hasWa     = Boolean(resolveWaNumber(l));
         const date      = l.createdAt ? new Date(l.createdAt).toLocaleDateString('it-IT') : '';
+
+        // Indicatori WA / cellulare
+        const waBadge = l.whatsappNumber
+          ? '<span class="adm-badge-wa" title="Numero WhatsApp trovato sul sito">💬 WA</span> '
+          : (isMobilePhone(l.phone) ? '<span class="adm-badge-mobile" title="Cellulare">📱</span> ' : '');
+
+        // Pulsante di contatto: WA se possibile, Email se fisso + email, disabilitato altrimenti
+        let contactBtn;
+        if (hasWa) {
+          const waUrl = buildLeadWaUrl(l);
+          contactBtn = `<a href="${esc(waUrl)}" target="_blank" class="adm-btn adm-btn-green adm-btn-sm">📲 WhatsApp</a>`;
+        } else if (l.email) {
+          const mailUrl = buildEmailUrl(l);
+          contactBtn = `<a href="${esc(mailUrl)}" class="adm-btn adm-btn-blue adm-btn-sm">✉️ Invia Email</a>`;
+        } else {
+          contactBtn = `<button class="adm-btn adm-btn-outline adm-btn-sm" disabled title="Fisso senza email: contatto non disponibile">📵 Solo fisso</button>`;
+        }
+
         return `
           <tr class="adm-lead-row${l.usesTheFork ? ' adm-lead-row--fork' : ''}">
             <td class="adm-lead-name">
@@ -179,13 +238,13 @@
               <div class="adm-lead-city">${esc(l.city || '')}</div>
             </td>
             <td class="adm-lead-contact">
-              <div>${esc(phoneInfo)}</div>
+              <div>${waBadge}${esc(phoneInfo)}</div>
               <div>${emailInfo}</div>
             </td>
             <td class="adm-lead-date">${date}</td>
             <td class="adm-lead-actions">
               <a href="${esc(l.previewUrl)}" target="_blank" class="adm-btn adm-btn-outline adm-btn-sm">👁️ Preview</a>
-              <a href="${esc(waUrl)}" target="_blank" class="adm-btn adm-btn-green adm-btn-sm">📲 WhatsApp</a>
+              ${contactBtn}
             </td>
           </tr>`;
       }).join('');

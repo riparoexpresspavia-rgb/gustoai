@@ -83,7 +83,7 @@
 
   <section class="hero">
     <nav class="hero-nav">
-      <span class="logo">🍽️ La Bella Tavola</span>
+      <span class="logo" id="heroLogo">🍽️ La Bella Tavola</span>
       <div class="links">
         <a href="#">Menu</a>
         <a href="#">Chi siamo</a>
@@ -92,10 +92,10 @@
       </div>
     </nav>
     <div class="hero-content">
-      <p class="hero-eyebrow">Dal 1987 · Cucina tradizionale italiana</p>
+      <p class="hero-eyebrow" id="heroEyebrow">Cucina tradizionale italiana</p>
       <h1 class="hero-title">Un viaggio nel<br>gusto autentico</h1>
-      <p class="hero-subtitle">Sapori della tradizione, ingredienti freschi di stagione, accoglienza di casa.</p>
-      <a class="hero-cta">Prenota un tavolo</a>
+      <p class="hero-subtitle" id="heroSubtitle">Sapori della tradizione, ingredienti freschi di stagione, accoglienza di casa.</p>
+      <a class="hero-cta" id="heroCta">Prenota un tavolo</a>
     </div>
   </section>
 
@@ -133,11 +133,11 @@
   <hr class="fancy" />
 
   <!-- ── Specialità ─────────────────────────────────────────── -->
-  <div class="section">
+  <div class="section" id="dishesSection">
     <p class="section-label">I nostri piatti</p>
     <h2 class="section-title">Le specialità della casa</h2>
-    <p class="section-desc">Ogni giorno il nostro chef seleziona ingredienti freschi per portarti i sapori più autentici della nostra regione.</p>
-    <div class="dishes-grid">
+    <p class="section-desc" id="chefDesc">Ogni giorno il nostro chef seleziona ingredienti freschi per portarti i sapori più autentici della nostra regione.</p>
+    <div class="dishes-grid" id="dishesGrid">
       <div class="dish-card">
         <span class="dish-emoji">🍝</span>
         <div class="dish-info">
@@ -181,17 +181,17 @@
       <div>
         <div class="info-icon">🕐</div>
         <div class="info-label">Orari</div>
-        <div class="info-value">Mar–Dom: 12:30–15:00<br>19:30–23:00</div>
+        <div class="info-value" id="infoOrari">Mar–Dom: 12:30–15:00<br>19:30–23:00</div>
       </div>
       <div>
         <div class="info-icon">📍</div>
         <div class="info-label">Dove siamo</div>
-        <div class="info-value">Via Roma 12<br>Milano, MI 20100</div>
+        <div class="info-value" id="infoAddress">Via Roma 12<br>Milano, MI 20100</div>
       </div>
       <div>
         <div class="info-icon">📞</div>
         <div class="info-label">Telefono</div>
-        <div class="info-value">+39 02 1234 5678</div>
+        <div class="info-value" id="infoPhone">+39 02 1234 5678</div>
       </div>
       <div>
         <div class="info-icon">📅</div>
@@ -226,7 +226,7 @@
 
   <!-- ── Footer ─────────────────────────────────────────────── -->
   <footer class="site-footer">
-    <strong>La Bella Tavola</strong> · Via Roma 12, Milano · P.IVA 01234567890<br>
+    <strong id="footerName">La Bella Tavola</strong><span id="footerAddress"> · Via Roma 12, Milano</span><br>
     <span style="font-size:11px;margin-top:6px;display:block;">Questa è una <strong>pagina di anteprima simulata</strong> generata da <a href="/" style="color:inherit;">GustoAI</a> per testare il tuo chatbot.</span>
   </footer>
 
@@ -234,6 +234,9 @@
   <div class="no-bot-warning" id="noBotWarning">
     ⚠️ Nessun <code>botId</code> trovato nell'URL.<br>Torna alla dashboard e usa il pulsante "Prova il tuo bot in anteprima".
   </div>
+
+  <!-- ── Personalizzazione dinamica dalla config del bot ───────── -->
+  <script src="/preview.js"></script>
 
   <!-- ── Inject widget dinamicamente ───────────────────────────
        Legge ?botId= dall'URL e inietta <script data-bot-id="...">
