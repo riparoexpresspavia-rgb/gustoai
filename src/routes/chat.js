@@ -56,7 +56,7 @@ const EDITABLE_FIELDS = [
  */
 async function resolveConfig(botId) {
   if (!botId || botId === accounts.DEMO_BOT_ID) return DEMO_CONFIG;
-  const saved = botConfigs.get(botId);
+  const saved = await botConfigs.get(botId);
   if (saved) return { ...DEFAULT_CONFIG, ...saved };
   const account = await accounts.getAccount(botId);
   return account?.restaurantName
@@ -196,7 +196,7 @@ router.get('/config/:botId', async (req, res) => {
  * Protetto: header "x-admin-token" = ADMIN_TOKEN (configurazione fatta da te
  * per conto del ristoratore, finché non c'è la dashboard cliente con login).
  */
-router.post('/config/:botId', (req, res) => {
+router.post('/config/:botId', async (req, res) => {
   const adminToken = process.env.ADMIN_TOKEN;
   const given = String(req.headers['x-admin-token'] || '');
   const authorized = adminToken
@@ -216,8 +216,8 @@ router.post('/config/:botId', (req, res) => {
   for (const key of EDITABLE_FIELDS) {
     if (req.body?.[key] !== undefined) patch[key] = req.body[key];
   }
-  const config = { ...DEFAULT_CONFIG, ...(botConfigs.get(botId) || {}), ...patch };
-  botConfigs.set(botId, config);
+  const config = { ...DEFAULT_CONFIG, ...((await botConfigs.get(botId))) || {}), ...patch };
+  await botConfigs.set(botId, config);
   res.json({ success: true, botId, config });
 });
 
