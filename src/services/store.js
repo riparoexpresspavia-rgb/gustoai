@@ -140,6 +140,21 @@ function get(collection, key) {
   return load()[collection][key] || null;
 }
 
+async function getAsync(collection, key) {
+  const cached = get(collection, key);
+  if (cached) return cached;
+  if (!USE_REDIS) return null;
+  try {
+    const raw = await redisCmd('HGET', redisKey(collection), key);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    load()[collection][key] = parsed;
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
 function set(collection, key, value) {
   load()[collection][key] = value;
   saveFile();              // scrivi su file locale (sincrono, sempre)
@@ -160,4 +175,4 @@ function all(collection) {
   return Object.values(load()[collection]).filter(v => v !== null && v !== undefined);
 }
 
-module.exports = { get, set, update, find, all, DATA_DIR, hydrateFromRedis };
+module.exports = { get, getAsync, set, update, find, all, DATA_DIR, hydrateFromRedis };
