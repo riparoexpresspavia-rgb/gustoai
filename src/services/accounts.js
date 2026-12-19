@@ -92,7 +92,8 @@ async function activateFromCheckoutSession(session) {
 async function getAccount(botId) {
   if (!botId || typeof botId !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(botId)) return null;
 
-  const local = store.get('accounts', botId);
+  const local = await store.getAsync('accounts', botId);
+
   if (local) return local;
 
   const cachedMiss = negativeCache.get(botId);
